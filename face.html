@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04070e" />
+    <meta
+      name="description"
+      content="Preview muka eFootball 3D — sokongan .EFP dan .GLB sahaja. CryoGlass Face Studio."
+    />
+    <title>Face EFootball — CryoGlass 3D Preview</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="assets/css/theme.css" />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.188.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.188.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lompat ke kandungan</a>
+
+    <div class="cryo-bg" aria-hidden="true">
+      <span class="aurora aurora--a"></span>
+      <span class="aurora aurora--b"></span>
+      <span class="aurora aurora--c"></span>
+    </div>
+
+    <nav class="nav" aria-label="Navigasi utama">
+      <div class="nav__inner">
+        <a class="brand" href="index.html" aria-label="CryoGlass — utama">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M12 2l4 4M12 2L8 6M12 22l4-4M12 22l-4-4M3 7l18 10M3 7l5.5.5M3 7l.5 5.5M21 17l-5.5-.5M21 17l-.5-5.5M21 7L3 17M21 7l-5.5.5M21 7l-.5 5.5M3 17l5.5-.5M3 17l.5-5.5" />
+            </svg>
+          </span>
+          <span>CryoGlass<small>3D PREVIEW SUITE</small></span>
+        </a>
+        <button class="btn btn--icon nav__toggle" data-nav-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+        <div class="nav__links" id="nav-links" data-nav-links>
+          <a class="nav__link" href="index.html" data-nav-link>Utama</a>
+          <a class="nav__link" href="studio.html" data-nav-link>Studio</a>
+          <a class="nav__link" href="face.html" data-nav-link>Face EFootball</a>
+          <a class="btn btn--primary btn--sm" href="studio.html">Buka Studio</a>
+        </div>
+      </div>
+    </nav>
+
+    <main id="main" class="shell" style="padding-top: calc(var(--nav-h) + 30px)">
+      <header class="section-head reveal" style="max-width: 72ch">
+        <span class="eyebrow" style="color: #ffe9b3; background: rgba(250,204,21,.1); border-color: rgba(250,204,21,.3)">
+          <span class="dot" aria-hidden="true" style="background: #facc15; box-shadow: 0 0 12px 2px rgba(250,204,21,.9)"></span>
+          Halaman Khas · Face EFootball
+        </span>
+        <h1 style="font-size: clamp(1.9rem, 4vw, 2.9rem); margin-top: 16px">Preview Muka EFootball</h1>
+        <p style="margin-top: 12px">
+          Muat model muka untuk pratonton potret. Halaman ini menerima
+          <strong>.EFP</strong> dan <strong>.GLB / .glTF</strong> sahaja — format lain ditolak
+          secara automatik.
+        </p>
+        <div class="chips" style="margin-top: 18px">
+          <span class="chip chip--gold">.EFP</span>
+          <span class="chip chip--hot">.GLB</span>
+          <span class="chip chip--hot">.GLTF</span>
+        </div>
+      </header>
+
+      <div class="workspace reveal">
+        <!-- VIEWPORT -->
+        <section class="viewport glass" id="viewport" data-drop aria-label="Viewport muka 3D" style="min-height: min(74vh, 700px)">
+          <div class="viewport__hud viewport__hud--tl">
+            <span class="pill pill--accent"><span aria-hidden="true">◆</span> <span id="status-text">Sedia</span></span>
+          </div>
+          <div class="viewport__hud viewport__hud--tr">
+            <span class="pill" id="model-format">—</span>
+          </div>
+          <div class="viewport__hud viewport__hud--bl">
+            <span class="pill">🧑 <strong id="model-name">Tiada muka</strong></span>
+          </div>
+
+          <div class="viewport__overlay" id="overlay">
+            <div class="dropzone" data-drop>
+              <div class="dropzone__ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M9 10h.01M15 10h.01M9 15c1 1 5 1 6 0" />
+                </svg>
+              </div>
+              <h3>Lepaskan fail muka di sini</h3>
+              <p>Hanya .EFP atau .GLB / .glTF diterima</p>
+              <div class="dropzone__actions">
+                <button class="btn btn--primary btn--sm" type="button" data-pick>Pilih Fail</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="demo-efp">Demo EFP</button>
+              </div>
+              <p class="note" id="format-warning" style="margin-top: 16px"></p>
+              <input type="file" id="file-input" class="visually-hidden" accept=".efp,.glb,.gltf" />
+            </div>
+          </div>
+
+          <div class="loader-bar" id="loader-bar" hidden>
+            <div class="loader-bar__fill" id="bar-fill"></div>
+          </div>
+        </section>
+
+        <!-- CONTROL PANEL -->
+        <aside aria-label="Panel kawalan face">
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v4a4 4 0 0 0 4 4h1v-6H5"/><path d="M12 3a9 9 0 0 1 9 9v4a4 4 0 0 1-4 4h-1v-6h3"/></svg>
+              Maklumat Fail EFP
+            </h2>
+            <dl class="meta-list">
+              <div class="meta-row"><dt>Varian</dt><dd id="meta-variant">—</dd></div>
+              <div class="meta-row"><dt>Vertices</dt><dd id="meta-verts">—</dd></div>
+              <div class="meta-row"><dt>Triangles</dt><dd id="meta-tris">—</dd></div>
+              <div class="meta-row"><dt>Tekstur</dt><dd id="meta-texture">—</dd></div>
+              <div class="meta-row"><dt>Saiz fail</dt><dd id="meta-size">—</dd></div>
+            </dl>
+            <div class="inner-stats" style="margin-top: 14px">
+              <dl class="meta-list">
+                <div class="meta-row"><dt>Meshes</dt><dd id="st-meshes">0</dd></div>
+                <div class="meta-row"><dt>Vertices</dt><dd id="st-verts">0</dd></div>
+                <div class="meta-row"><dt>Triangles</dt><dd id="st-tris">0</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+              Cahaya Potret
+            </h2>
+            <div class="field">
+              <label for="env-select">Persekitaran</label>
+              <select id="env-select"></select>
+            </div>
+            <div class="field">
+              <label>Mod cahaya</label>
+              <div class="seg" data-seg="lighting" role="group" aria-label="Mod cahaya">
+                <button type="button" data-value="soft">Lembut</button>
+                <button type="button" data-value="standard">Standard</button>
+                <button type="button" data-value="bright">Terang</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Lensa</label>
+              <div class="seg" data-seg="lens" role="group" aria-label="Panjang fokus">
+                <button type="button" data-value="22">22°</button>
+                <button type="button" data-value="30">30°</button>
+                <button type="button" data-value="45">45°</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="exposure">Exposure</label>
+                <span class="field__val" data-out="exposure">1.12</span>
+              </div>
+              <input type="range" id="exposure" min="0.4" max="2" step="0.01" />
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="env-intensity">Keamatan persekitaran</label>
+                <span class="field__val" data-out="env-intensity">1.20</span>
+              </div>
+              <input type="range" id="env-intensity" min="0" max="3" step="0.01" />
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+              Putaran &amp; Paparan
+            </h2>
+            <div class="field">
+              <div class="field__row">
+                <label for="spin">Kelajuan putaran</label>
+                <span class="field__val" data-out="spin">1.10</span>
+              </div>
+              <input type="range" id="spin" min="0" max="4" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn btn--ghost btn--sm" type="button" id="t-auto" data-initial="true" aria-pressed="false">↻ Putaran</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="t-wire" data-initial="false" aria-pressed="false">Wireframe</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="t-grid" data-initial="false" aria-pressed="false">Grid</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="t-bloom" data-initial="true" aria-pressed="false">Bloom</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn btn--primary btn--sm" type="button" id="act-shot">📸 Screenshot</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="act-reset">Reset Potret</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="browse-reopen">Muat Fail Baharu</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              Nota Format EFP
+            </h2>
+            <p class="note" style="color: var(--text-dim); font-family: var(--font-body); font-size: 12.5px">
+              Pembaca EFP menyokong kontena <strong>EFP v1</strong> (magic <code>EFP\x01</code> /
+              <code>EFPF</code> — mesh + tekstur), serta mengenal pasti muatan <strong>GLB</strong>
+              dan <strong>OBJ</strong> yang dinamakan semula sebagai <code>.efp</code>. Versi
+              proprietari lain akan dilaporkan sebagai tidak dikenali.
+            </p>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="footer">
+        <div class="footer__inner">
+          <p>© <span data-year>2026</span> CryoGlass · Face EFootball Preview</p>
+          <div class="footer__links">
+            <a href="index.html">Utama</a>
+            <a href="studio.html">Studio</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="assets/js/face.js"></script>
+  </body>
+</html>

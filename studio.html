@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04070e" />
+    <meta
+      name="description"
+      content="CryoGlass Studio — ruang kerja pratonton model 3D untuk GLB, glTF, OBJ, FBX, STL, PLY dan USDZ."
+    />
+    <title>Studio — CryoGlass 3D Preview</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="assets/css/theme.css" />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.188.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.188.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lompat ke kandungan</a>
+
+    <div class="cryo-bg" aria-hidden="true">
+      <span class="aurora aurora--a"></span>
+      <span class="aurora aurora--b"></span>
+      <span class="aurora aurora--c"></span>
+    </div>
+
+    <nav class="nav" aria-label="Navigasi utama">
+      <div class="nav__inner">
+        <a class="brand" href="index.html" aria-label="CryoGlass — utama">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M12 2l4 4M12 2L8 6M12 22l4-4M12 22l-4-4M3 7l18 10M3 7l5.5.5M3 7l.5 5.5M21 17l-5.5-.5M21 17l-.5-5.5M21 7L3 17M21 7l-5.5.5M21 7l-.5 5.5M3 17l5.5-.5M3 17l.5-5.5" />
+            </svg>
+          </span>
+          <span>CryoGlass<small>3D PREVIEW SUITE</small></span>
+        </a>
+        <button class="btn btn--icon nav__toggle" data-nav-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+        <div class="nav__links" id="nav-links" data-nav-links>
+          <a class="nav__link" href="index.html" data-nav-link>Utama</a>
+          <a class="nav__link" href="studio.html" data-nav-link>Studio</a>
+          <a class="nav__link" href="face.html" data-nav-link>Face EFootball</a>
+          <a class="btn btn--primary btn--sm" href="face.html">Face EFootball</a>
+        </div>
+      </div>
+    </nav>
+
+    <main id="main" class="shell" style="padding-top: calc(var(--nav-h) + 30px)">
+      <header class="section-head reveal" style="max-width: 70ch">
+        <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Studio · Cryogenic Launcher</span>
+        <h1 style="font-size: clamp(1.9rem, 4vw, 2.9rem); margin-top: 16px">Ruang kerja 3D</h1>
+        <p style="margin-top: 12px">
+          Seret &amp; lepas fail model anda, muat dari URL, atau cuba demo. Kawal pencahayaan,
+          persekitaran dan paparan dalam masa nyata.
+        </p>
+      </header>
+
+      <div class="workspace reveal">
+        <!-- VIEWPORT -->
+        <section class="viewport glass" id="viewport" data-drop aria-label="Viewport model 3D">
+          <div class="viewport__hud viewport__hud--tl">
+            <span class="pill pill--accent"><span aria-hidden="true">◆</span> <span id="status-text">Sedia</span></span>
+          </div>
+          <div class="viewport__hud viewport__hud--tr">
+            <span class="pill"><span id="model-format">—</span></span>
+          </div>
+          <div class="viewport__hud viewport__hud--bl">
+            <span class="pill">📄 <strong id="model-name">Tiada model</strong></span>
+          </div>
+
+          <div class="viewport__overlay" id="overlay">
+            <div class="dropzone" data-drop>
+              <div class="dropzone__ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4M12 4 8 8M12 4l4 4" />
+                  <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+              </div>
+              <h3>Lepaskan model di sini</h3>
+              <p>atau pilih fail dari peranti anda</p>
+              <div class="dropzone__actions">
+                <button class="btn btn--primary btn--sm" type="button" data-pick>Pilih Fail</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="demo-orb">Demo Orb</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="demo-crystal">Demo Kristal</button>
+              </div>
+              <p class="note" id="format-warning" style="margin-top: 16px"></p>
+              <input
+                type="file"
+                id="file-input"
+                class="visually-hidden"
+                accept=".glb,.gltf,.obj,.mtl,.fbx,.stl,.ply,.usdz,.usd,.vrm"
+                multiple
+              />
+            </div>
+          </div>
+
+          <div class="loader-bar" id="loader-bar" hidden>
+            <div class="loader-bar__fill" id="bar-fill"></div>
+          </div>
+        </section>
+
+        <!-- CONTROL PANEL -->
+        <aside aria-label="Panel kawalan">
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9"/></svg>
+              Maklumat Model
+            </h2>
+            <dl class="meta-list">
+              <div class="meta-row"><dt>Meshes</dt><dd id="st-meshes">0</dd></div>
+              <div class="meta-row"><dt>Vertices</dt><dd id="st-verts">0</dd></div>
+              <div class="meta-row"><dt>Triangles</dt><dd id="st-tris">0</dd></div>
+              <div class="meta-row"><dt>Materials</dt><dd id="st-mats">0</dd></div>
+              <div class="meta-row"><dt>Animasi</dt><dd id="st-anim">0</dd></div>
+              <div class="meta-row"><dt>Dimensi (m)</dt><dd id="st-size">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+              Persekitaran &amp; Cahaya
+            </h2>
+            <div class="field">
+              <label for="env-select">Persekitaran IBL</label>
+              <select id="env-select"></select>
+            </div>
+            <div class="field">
+              <label>Cahaya</label>
+              <div class="seg" data-seg="lighting" role="group" aria-label="Mod pencahayaan">
+                <button type="button" data-value="soft">Lembut</button>
+                <button type="button" data-value="standard">Standard</button>
+                <button type="button" data-value="bright">Terang</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="exposure">Exposure</label>
+                <span class="field__val" data-out="exposure">1.02</span>
+              </div>
+              <input type="range" id="exposure" min="0.4" max="2" step="0.01" />
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="env-intensity">Keamatan persekitaran</label>
+                <span class="field__val" data-out="env-intensity">1.05</span>
+              </div>
+              <input type="range" id="env-intensity" min="0" max="3" step="0.01" />
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              Paparan
+            </h2>
+            <div class="field">
+              <label>Kamera</label>
+              <div class="seg" data-seg="camera" role="group" aria-label="Preset kamera">
+                <button type="button" data-value="front">Depan</button>
+                <button type="button" data-value="side">Sisi</button>
+                <button type="button" data-value="top">Atas</button>
+                <button type="button" data-value="iso">Iso</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn btn--ghost btn--sm" type="button" id="t-auto" data-initial="true" aria-pressed="false">↻ Putaran</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="t-grid" data-initial="false" aria-pressed="false">Grid</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="t-ground" data-initial="false" aria-pressed="false">Bayang</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="t-wire" data-initial="false" aria-pressed="false">Wireframe</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="t-bloom" data-initial="true" aria-pressed="false">Bloom</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="bloom">Keamatan bloom</label>
+                <span class="field__val" data-out="bloom">0.26</span>
+              </div>
+              <input type="range" id="bloom" min="0" max="1.2" step="0.01" />
+            </div>
+            <div class="field">
+              <label>Latar belakang</label>
+              <div class="seg" data-seg="background" role="group" aria-label="Gaya latar belakang">
+                <button type="button" data-value="aurora">Aurora</button>
+                <button type="button" data-value="deep">Gelap</button>
+                <button type="button" data-value="grid">Teknikal</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+              Tindakan
+            </h2>
+            <div class="btn-row">
+              <button class="btn btn--primary btn--sm" type="button" id="act-shot">📸 Screenshot</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="act-reset">Reset Pandangan</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="act-fullscreen">Skrin Penuh</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="browse-reopen">Muat Fail Baharu</button>
+            </div>
+            <form id="url-form" style="margin-top: 14px">
+              <div class="field" style="margin-bottom: 10px">
+                <label for="url-input">Muat dari URL</label>
+                <input type="url" id="url-input" inputmode="url" placeholder="https://…/model.glb" autocomplete="off" spellcheck="false" />
+              </div>
+              <button class="btn btn--ghost btn--sm" type="submit">Muat URL</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="footer">
+        <div class="footer__inner">
+          <p>© <span data-year>2026</span> CryoGlass Studio · three.js</p>
+          <div class="footer__links">
+            <a href="index.html">Utama</a>
+            <a href="face.html">Face eFootball</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="assets/js/studio.js"></script>
+  </body>
+</html>

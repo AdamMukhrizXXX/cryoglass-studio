@@ -1,0 +1,18 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Agent tooling
+.trae/
+.agents/
+.claude/
+.cursor/
+
+# Dependencies
+node_modules/
+
+# Share bundles
+.trae-html-share-packages/
+
+# Logs
+*.log
