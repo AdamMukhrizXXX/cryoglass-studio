@@ -212,6 +212,95 @@
 
           <section class="panel glass">
             <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l6-6M15 4l5 5-9.5 9.5L5.5 13.5Z"/><path d="M13 6l5 5"/></svg>
+              Tattoo Studio
+            </h2>
+            <p class="panel-hint" id="tattoo-hint">
+              Pilih reka bentuk, kemudian <strong>klik terus pada muka</strong> untuk meletakkannya. Tattoo mengikut lengkung permukaan dan kekal pada tempatnya.
+            </p>
+            <div class="tattoo-grid" id="tattoo-grid" role="group" aria-label="Pustaka reka bentuk tattoo"></div>
+            <div class="field" style="margin-top: 14px">
+              <div class="field__row">
+                <label for="tattoo-size">Saiz</label>
+                <span class="field__val" data-out="tattoo-size">0.34</span>
+              </div>
+              <input type="range" id="tattoo-size" min="0.08" max="0.9" step="0.01" />
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="tattoo-rot">Putaran</label>
+                <span class="field__val" data-out="tattoo-rot">0</span>
+              </div>
+              <input type="range" id="tattoo-rot" min="-180" max="180" step="1" />
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="tattoo-opacity">Kelegapan</label>
+                <span class="field__val" data-out="tattoo-opacity">0.92</span>
+              </div>
+              <input type="range" id="tattoo-opacity" min="0.2" max="1" step="0.01" />
+            </div>
+            <div class="field">
+              <label for="tattoo-ink">Warna dakwat</label>
+              <input type="color" id="tattoo-ink" value="#0e1116" />
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn btn--ghost btn--sm" type="button" id="tattoo-upload">🖼 Reka Sendiri</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="tattoo-undo">↶ Undo</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="tattoo-clear">🗑 Padam Semua</button>
+              </div>
+              <input type="file" id="tattoo-file" class="visually-hidden" accept="image/*" />
+            </div>
+            <div class="field">
+              <span class="pill">Tattoo: <strong id="tattoo-count">0</strong></span>
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 10h.01M16 10h.01M8 15c1.2 1.2 6.8 1.2 8 0"/></svg>
+              Sistem Dinamik
+            </h2>
+            <div class="dynamic-badge" id="rig-badge">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="rig-mode">Muat muka untuk mengaktifkan</span>
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn btn--ghost btn--sm" type="button" id="d-blink" data-initial="true" aria-pressed="false">👁 Blink</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="d-mouth" data-initial="true" aria-pressed="false">👄 Mouth</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="d-head" data-initial="true" aria-pressed="false">🙂 Head</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="d-speed">Kelajuan</label>
+                <span class="field__val" data-out="d-speed">1.00</span>
+              </div>
+              <input type="range" id="d-speed" min="0.2" max="2.6" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="d-headint">Keamatan kepala</label>
+                <span class="field__val" data-out="d-headint">1.00</span>
+              </div>
+              <input type="range" id="d-headint" min="0" max="2" step="0.05" />
+            </div>
+            <div class="field">
+              <div class="field__row">
+                <label for="d-mouthamp">Amplitud mulut</label>
+                <span class="field__val" data-out="d-mouthamp">0.85</span>
+              </div>
+              <input type="range" id="d-mouthamp" min="0" max="1" step="0.01" />
+            </div>
+            <div class="field">
+              <button class="btn btn--ghost btn--sm" type="button" id="d-blink-now">⚡ Kelip Sekarang</button>
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
               Nota Format EFP
             </h2>

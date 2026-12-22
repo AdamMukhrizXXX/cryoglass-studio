@@ -537,6 +537,7 @@ export class ModelViewer {
     let materials = 0;
     const matSet = new Set();
     this.current?.traverse((child) => {
+      if (child.userData.rig || child.userData.decal) return;
       if (child.isMesh || child.isSkinnedMesh) {
         meshes += 1;
         const g = child.geometry;
@@ -591,7 +592,7 @@ export class ModelViewer {
   applyWireframe(on) {
     this._wireframe = !!on;
     this.current?.traverse((c) => {
-      if (c.isMesh) {
+      if (c.isMesh && !c.userData.rig && !c.userData.decal) {
         const mats = Array.isArray(c.material) ? c.material : [c.material];
         mats.forEach((m) => {
           if (m) m.wireframe = !!on;
@@ -630,6 +631,34 @@ export class ModelViewer {
     this.camera.position.copy(c).add(dir.multiplyScalar(dist));
     this.controls.target.copy(c);
     this.controls.update();
+  }
+
+  /**
+   * Raycast the model from a screen position (clientX/clientY).
+   * Returns the surface hit (point, world normal, mesh) of the nearest
+   * plain mesh — rig helpers and existing decals are ignored.
+   * @returns {{ point: THREE.Vector3, normal: THREE.Vector3, mesh: THREE.Mesh }|null}
+   */
+  pick(clientX, clientY) {
+    if (!this.current) return null;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.camera);
+    const hits = ray.intersectObject(this.current, true);
+    for (const hit of hits) {
+      const o = hit.object;
+      if (!o.isMesh || o.userData.rig || o.userData.decal) continue;
+      const normal = hit.face
+        ? hit.face.normal.clone().transformDirection(o.matrixWorld).normalize()
+        : new THREE.Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
+      return { point: hit.point.clone(), normal, mesh: o };
+    }
+    return null;
   }
 
   screenshot(scale = 2) {
