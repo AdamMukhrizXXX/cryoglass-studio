@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#04070e" />
     <meta
       name="description"
-      content="Preview muka eFootball 3D — sokongan .EFP dan .GLB sahaja. CryoGlass Face Studio."
+      content="Preview muka Football73 3D — sokongan .EFP dan .GLB sahaja. CryoGlass Face Football73."
     />
-    <title>Face EFootball — CryoGlass 3D Preview</title>
+    <title>Face Football73 — CryoGlass 3D Preview</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,8 +55,10 @@
         <div class="nav__links" id="nav-links" data-nav-links>
           <a class="nav__link" href="index.html" data-nav-link>Utama</a>
           <a class="nav__link" href="studio.html" data-nav-link>Studio</a>
-          <a class="nav__link" href="face.html" data-nav-link>Face EFootball</a>
-          <a class="btn btn--primary btn--sm" href="studio.html">Buka Studio</a>
+          <a class="nav__link" href="face.html" data-nav-link>Face Football73</a>
+          <a class="nav__link" href="create.html" data-nav-link>Create Face</a>
+          <a class="nav__link" href="convert.html" data-nav-link>Convert Face</a>
+          <a class="btn btn--primary btn--sm" href="create.html">Create Face</a>
         </div>
       </div>
     </nav>
@@ -65,9 +67,9 @@
       <header class="section-head reveal" style="max-width: 72ch">
         <span class="eyebrow" style="color: #ffe9b3; background: rgba(250,204,21,.1); border-color: rgba(250,204,21,.3)">
           <span class="dot" aria-hidden="true" style="background: #facc15; box-shadow: 0 0 12px 2px rgba(250,204,21,.9)"></span>
-          Halaman Khas · Face EFootball
+          Halaman Khas · Face Football73
         </span>
-        <h1 style="font-size: clamp(1.9rem, 4vw, 2.9rem); margin-top: 16px">Preview Muka EFootball</h1>
+        <h1 style="font-size: clamp(1.9rem, 4vw, 2.9rem); margin-top: 16px">Preview Muka Football73</h1>
         <p style="margin-top: 12px">
           Muat model muka untuk pratonton potret. Halaman ini menerima
           <strong>.EFP</strong> dan <strong>.GLB / .glTF</strong> sahaja — format lain ditolak
@@ -203,6 +205,7 @@
             </div>
             <div class="field">
               <div class="btn-row">
+                <button class="btn btn--accent btn--sm" type="button" id="act-glb">⬇ Muat Turun GLB</button>
                 <button class="btn btn--primary btn--sm" type="button" id="act-shot">📸 Screenshot</button>
                 <button class="btn btn--ghost btn--sm" type="button" id="act-reset">Reset Potret</button>
                 <button class="btn btn--ghost btn--sm" type="button" id="browse-reopen">Muat Fail Baharu</button>
@@ -219,6 +222,10 @@
               Pilih reka bentuk, kemudian <strong>klik terus pada muka</strong> untuk meletakkannya. Tattoo mengikut lengkung permukaan dan kekal pada tempatnya.
             </p>
             <div class="tattoo-grid" id="tattoo-grid" role="group" aria-label="Pustaka reka bentuk tattoo"></div>
+            <p class="panel-hint" style="margin-top: 12px; color: var(--text-dim)">
+              Koleksi anda (PNG, disimpan dalam pelayar)
+            </p>
+            <div class="tattoo-grid tattoo-grid--custom" id="tattoo-custom" role="group" aria-label="Tattoo tersuai tersimpan"></div>
             <div class="field" style="margin-top: 14px">
               <div class="field__row">
                 <label for="tattoo-size">Saiz</label>
@@ -246,56 +253,17 @@
             </div>
             <div class="field">
               <div class="btn-row">
-                <button class="btn btn--ghost btn--sm" type="button" id="tattoo-upload">🖼 Reka Sendiri</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="tattoo-upload">🖼 Import PNG</button>
                 <button class="btn btn--ghost btn--sm" type="button" id="tattoo-undo">↶ Undo</button>
                 <button class="btn btn--ghost btn--sm" type="button" id="tattoo-clear">🗑 Padam Semua</button>
               </div>
-              <input type="file" id="tattoo-file" class="visually-hidden" accept="image/*" />
+              <input type="file" id="tattoo-file" class="visually-hidden" accept="image/png,.png" />
             </div>
+            <p class="note" style="color: var(--text-dim); font-size: 12px; margin-top: 10px">
+              Hanya <strong>.PNG</strong> diterima. Latar belakang pepejal dibuang secara automatik, dan setiap import disimpan dalam koleksi pelayar (LocalStorage).
+            </p>
             <div class="field">
               <span class="pill">Tattoo: <strong id="tattoo-count">0</strong></span>
-            </div>
-          </section>
-
-          <section class="panel glass">
-            <h2 class="panel__title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 10h.01M16 10h.01M8 15c1.2 1.2 6.8 1.2 8 0"/></svg>
-              Sistem Dinamik
-            </h2>
-            <div class="dynamic-badge" id="rig-badge">
-              <span class="dot" aria-hidden="true"></span>
-              <span id="rig-mode">Muat muka untuk mengaktifkan</span>
-            </div>
-            <div class="field">
-              <div class="btn-row">
-                <button class="btn btn--ghost btn--sm" type="button" id="d-blink" data-initial="true" aria-pressed="false">👁 Blink</button>
-                <button class="btn btn--ghost btn--sm" type="button" id="d-mouth" data-initial="true" aria-pressed="false">👄 Mouth</button>
-                <button class="btn btn--ghost btn--sm" type="button" id="d-head" data-initial="true" aria-pressed="false">🙂 Head</button>
-              </div>
-            </div>
-            <div class="field">
-              <div class="field__row">
-                <label for="d-speed">Kelajuan</label>
-                <span class="field__val" data-out="d-speed">1.00</span>
-              </div>
-              <input type="range" id="d-speed" min="0.2" max="2.6" step="0.05" />
-            </div>
-            <div class="field">
-              <div class="field__row">
-                <label for="d-headint">Keamatan kepala</label>
-                <span class="field__val" data-out="d-headint">1.00</span>
-              </div>
-              <input type="range" id="d-headint" min="0" max="2" step="0.05" />
-            </div>
-            <div class="field">
-              <div class="field__row">
-                <label for="d-mouthamp">Amplitud mulut</label>
-                <span class="field__val" data-out="d-mouthamp">0.85</span>
-              </div>
-              <input type="range" id="d-mouthamp" min="0" max="1" step="0.01" />
-            </div>
-            <div class="field">
-              <button class="btn btn--ghost btn--sm" type="button" id="d-blink-now">⚡ Kelip Sekarang</button>
             </div>
           </section>
 
@@ -316,10 +284,12 @@
 
       <footer class="footer">
         <div class="footer__inner">
-          <p>© <span data-year>2026</span> CryoGlass · Face EFootball Preview</p>
+          <p>© <span data-year>2026</span> CryoGlass · Face Football73 Preview</p>
           <div class="footer__links">
             <a href="index.html">Utama</a>
             <a href="studio.html">Studio</a>
+            <a href="create.html">Create Face</a>
+            <a href="convert.html">Convert Face</a>
           </div>
         </div>
       </footer>

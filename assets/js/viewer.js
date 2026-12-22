@@ -20,6 +20,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 
 import { extOf, reduceMotion } from "./app.js";
 
@@ -413,7 +414,7 @@ export class ModelViewer {
       }
       case "efp": {
         if (this.formatFilter && !this.formatFilter.includes("efp")) {
-          throw new Error("Fail EFP hanya disokong pada halaman Face EFootball.");
+          throw new Error("Fail EFP hanya disokong pada halaman Face Football73.");
         }
         const { parseEFP } = await import("./efp.js");
         const result = await parseEFP(buffer);
@@ -450,6 +451,7 @@ export class ModelViewer {
 
     // animations
     this._mixers = [];
+    this.animations = this._pendingAnimations || [];
     if (this._pendingAnimations?.length && this._animRoot) {
       const mixer = new THREE.AnimationMixer(this._animRoot);
       this._pendingAnimations.forEach((clip) => mixer.clipAction(clip).play());
@@ -537,7 +539,7 @@ export class ModelViewer {
     let materials = 0;
     const matSet = new Set();
     this.current?.traverse((child) => {
-      if (child.userData.rig || child.userData.decal) return;
+      if (child.userData.decal) return;
       if (child.isMesh || child.isSkinnedMesh) {
         meshes += 1;
         const g = child.geometry;
@@ -592,7 +594,7 @@ export class ModelViewer {
   applyWireframe(on) {
     this._wireframe = !!on;
     this.current?.traverse((c) => {
-      if (c.isMesh && !c.userData.rig && !c.userData.decal) {
+      if (c.isMesh && !c.userData.decal) {
         const mats = Array.isArray(c.material) ? c.material : [c.material];
         mats.forEach((m) => {
           if (m) m.wireframe = !!on;
@@ -652,7 +654,7 @@ export class ModelViewer {
     const hits = ray.intersectObject(this.current, true);
     for (const hit of hits) {
       const o = hit.object;
-      if (!o.isMesh || o.userData.rig || o.userData.decal) continue;
+      if (!o.isMesh || o.userData.decal) continue;
       const normal = hit.face
         ? hit.face.normal.clone().transformDirection(o.matrixWorld).normalize()
         : new THREE.Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
@@ -672,6 +674,37 @@ export class ModelViewer {
     this.renderer.setSize(width, height, false);
     this._render();
     return url;
+  }
+
+  /**
+   * Export the current model as a binary .glb file and trigger a download.
+   * Tattoo decals are included; animation clips (if any) are preserved.
+   * @param {{ filename?: string }} [opts]
+   * @returns {Promise<string>} the download filename
+   */
+  async exportGLB(opts = {}) {
+    if (!this.current) throw new Error("Tiada model untuk dimuat turun.");
+    this.onStatus("Menyediakan GLB…");
+    await new Promise((r) => requestAnimationFrame(r));
+    const exporter = new GLTFExporter();
+    const result = await exporter.parseAsync(this.current, {
+      binary: true,
+      onlyVisible: false,
+      animations: this.animations || [],
+    });
+    const blob = new Blob([result], { type: "model/gltf-binary" });
+    let name = (opts.filename || "cryoglass-model").trim() || "cryoglass-model";
+    if (!/\.glb$/i.test(name)) name += ".glb";
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    this.onStatus("GLB dimuat turun");
+    return name;
   }
 
   /* ----- loop ----- */

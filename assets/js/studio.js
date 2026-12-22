@@ -193,6 +193,25 @@ $("#act-shot")?.addEventListener("click", () => {
   }
 });
 
+const baseName = () =>
+  (namePill.textContent || "model")
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^\w\-]+/g, "-")
+    .toLowerCase() || "model";
+
+$("#act-glb")?.addEventListener("click", async () => {
+  if (!viewer.hasModel) {
+    toast("Tiada model", "Muat model dahulu sebelum muat turun GLB.", { type: "info" });
+    return;
+  }
+  try {
+    const name = await viewer.exportGLB({ filename: baseName() });
+    toast("GLB dimuat turun", name, { type: "info" });
+  } catch (err) {
+    toast("Eksport gagal", err.message || String(err), { type: "error" });
+  }
+});
+
 $("#act-reset")?.addEventListener("click", () => {
   viewer.frameObject();
   viewer.setCameraPreset("iso");

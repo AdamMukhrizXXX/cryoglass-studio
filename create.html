@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04070e" />
+    <meta
+      name="description"
+      content="Create Face Football73 — tangkapan 4 sudut dan saluran fotogrametri RealityScan + auto-rigging Mixamo untuk menghasilkan model muka 3D."
+    />
+    <title>Create Face — CryoGlass 3D Preview</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="assets/css/theme.css" />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.188.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.188.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lompat ke kandungan</a>
+
+    <div class="cryo-bg" aria-hidden="true">
+      <span class="aurora aurora--a"></span>
+      <span class="aurora aurora--b"></span>
+      <span class="aurora aurora--c"></span>
+    </div>
+
+    <nav class="nav" aria-label="Navigasi utama">
+      <div class="nav__inner">
+        <a class="brand" href="index.html" aria-label="CryoGlass — utama">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M12 2l4 4M12 2L8 6M12 22l4-4M12 22l-4-4M3 7l18 10M3 7l5.5.5M3 7l.5 5.5M21 17l-5.5-.5M21 17l-.5-5.5M21 7L3 17M21 7l-5.5.5M21 7l-.5 5.5M3 17l5.5-.5M3 17l.5-5.5" />
+            </svg>
+          </span>
+          <span>CryoGlass<small>3D PREVIEW SUITE</small></span>
+        </a>
+        <button class="btn btn--icon nav__toggle" data-nav-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+        <div class="nav__links" id="nav-links" data-nav-links>
+          <a class="nav__link" href="index.html" data-nav-link>Utama</a>
+          <a class="nav__link" href="studio.html" data-nav-link>Studio</a>
+          <a class="nav__link" href="face.html" data-nav-link>Face Football73</a>
+          <a class="nav__link" href="create.html" data-nav-link>Create Face</a>
+          <a class="nav__link" href="convert.html" data-nav-link>Convert Face</a>
+          <a class="btn btn--primary btn--sm" href="face.html">Face Football73</a>
+        </div>
+      </div>
+    </nav>
+
+    <main id="main" class="shell" style="padding-top: calc(var(--nav-h) + 30px)">
+      <header class="section-head reveal" style="max-width: 76ch">
+        <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Create · Face Football73</span>
+        <h1 style="font-size: clamp(1.9rem, 4vw, 2.9rem); margin-top: 16px">Cipta Muka 3D dari 4 Sudut</h1>
+        <p style="margin-top: 12px">
+          Tangkap muka pada empat sudut berbeza, jana mesh dengan fotogrametri
+          <strong>RealityScan</strong>, kemudian auto-rig &amp; skeleton dengan
+          <strong>Mixamo (Adobe)</strong> — dan bawa pulang <strong>GLB</strong> untuk pratonton di
+          halaman Face Football73.
+        </p>
+        <div class="chips" style="margin-top: 18px">
+          <span class="chip chip--hot">4 Sudut</span>
+          <span class="chip chip--hot">RealityScan</span>
+          <span class="chip chip--hot">Mixamo</span>
+          <span class="chip chip--gold">GLB</span>
+        </div>
+      </header>
+
+      <div class="workspace reveal">
+        <!-- VIEWPORT -->
+        <section class="viewport glass" id="viewport" data-drop aria-label="Viewport pratonton GLB" style="min-height: min(70vh, 660px)">
+          <div class="viewport__hud viewport__hud--tl">
+            <span class="pill pill--accent"><span aria-hidden="true">◆</span> <span id="status-text">Sedia</span></span>
+          </div>
+          <div class="viewport__hud viewport__hud--tr">
+            <span class="pill" id="model-format">—</span>
+          </div>
+          <div class="viewport__hud viewport__hud--bl">
+            <span class="pill">🧊 <strong id="model-name">Tiada model</strong></span>
+          </div>
+
+          <div class="viewport__overlay" id="overlay">
+            <div class="dropzone" data-drop>
+              <div class="dropzone__ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 2 8l10 5 10-5-10-5Z" />
+                  <path d="m2 16 10 5 10-5" />
+                  <path d="m2 12 10 5 10-5" />
+                </svg>
+              </div>
+              <h3>Lepaskan GLB hasil Mixamo di sini</h3>
+              <p>Pratonton model muka sebelum bawa ke Face Football73</p>
+              <div class="dropzone__actions">
+                <button class="btn btn--primary btn--sm" type="button" data-pick>Pilih GLB</button>
+                <a class="btn btn--ghost btn--sm" href="face.html">Buka Face Football73</a>
+              </div>
+              <p class="note" id="format-warning" style="margin-top: 16px"></p>
+              <input type="file" id="file-input" class="visually-hidden" accept=".glb,.gltf" />
+            </div>
+          </div>
+
+          <div class="loader-bar" id="loader-bar" hidden>
+            <div class="loader-bar__fill" id="bar-fill"></div>
+          </div>
+        </section>
+
+        <!-- CONTROL PANEL -->
+        <aside aria-label="Panel cipta muka">
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.5-3.5L9 20"/></svg>
+              Tangkapan 4 Sudut
+            </h2>
+            <p class="panel-hint">
+              Sediakan <strong>4 gambar</strong> muka pada latar rata &amp; cahaya sekata. Klik slot untuk
+              muat naik gambar dari peranti.
+            </p>
+            <div class="slot-grid" id="slot-grid"></div>
+            <div class="field" style="margin-top: 14px">
+              <div class="field__row">
+                <label>Status tangkapan</label>
+                <span class="field__val" id="slot-count">0 / 4</span>
+              </div>
+              <div class="loader-bar" id="slot-bar" style="position: static; margin-top: 8px; display: block">
+                <div class="loader-bar__fill" id="slot-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn btn--accent btn--sm" type="button" id="act-download-all">⬇ Muat Turun Semua</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="act-clear-slots">🗑 Kosongkan</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg>
+              Panduan Sudut
+            </h2>
+            <dl class="meta-list">
+              <div class="meta-row"><dt>Depan</dt><dd>0° · mata ke kamera</dd></div>
+              <div class="meta-row"><dt>Kiri 35°</dt><dd>kepala pusing ke kiri</dd></div>
+              <div class="meta-row"><dt>Kanan 35°</dt><dd>kepala pusing ke kanan</dd></div>
+              <div class="meta-row"><dt>Belakang</dt><dd>180° · belakang kepala</dd></div>
+            </dl>
+            <p class="note" style="color: var(--text-dim); font-size: 12px; margin-top: 12px">
+              Pastikan jarak &amp; sudut sama untuk setiap pusingan; elak bayang keras dan latar
+              bertekstur supaya fotogrametri tepat.
+            </p>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              Pipeline Automasi
+            </h2>
+            <div class="pipe">
+              <div class="pipe__step">
+                <h4>1 · RealityScan — fotogrametri</h4>
+                <p>
+                  Imbas/gabungkan 4 gambar (dan tambahan jika ada) menjadi mesh 3D. Eksport sebagai
+                  <strong>OBJ</strong> atau <strong>GLB</strong>.
+                </p>
+              </div>
+              <div class="pipe__step">
+                <h4>2 · Mixamo — Auto-Rigging &amp; Skeleton</h4>
+                <p>
+                  Muat naik mesh ke Mixamo, tanda <em>chin / wrist / elbow / knee</em>, dan jalankan
+                  <strong>Auto-Rigger</strong> untuk menghasilkan skeleton humanoid automatik.
+                  Eksport sebagai <strong>GLB (FBX for Unity / glTF)</strong>.
+                </p>
+              </div>
+              <div class="pipe__step">
+                <h4>3 · Auto-Eye</h4>
+                <p>
+                  Kedudukan mata (auto-eye) bergantung pada rig muka enjin sasaran. Gunakan
+                  <a href="https://www.adobe.com/products/mixamo.html" target="_blank" rel="noopener">Mixamo</a>
+                  untuk bentuk kepala/skeleton, kemudian laraskan mata &amp; tulang muka dalam
+                  Blender/engine sasaran jika perlu.
+                </p>
+              </div>
+              <div class="pipe__step">
+                <h4>4 · Import ke Face Football73</h4>
+                <p>
+                  Lepaskan GLB ke viewport di sebelah untuk pratonton, kemudian
+                  <a href="face.html">buka Face Football73</a> untuk tattoo, cahaya potret &amp; muat turun GLB.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel glass">
+            <h2 class="panel__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              Eksport
+            </h2>
+            <div class="inner-stats" style="margin-bottom: 12px">
+              <dl class="meta-list">
+                <div class="meta-row"><dt>Meshes</dt><dd id="st-meshes">0</dd></div>
+                <div class="meta-row"><dt>Vertices</dt><dd id="st-verts">0</dd></div>
+                <div class="meta-row"><dt>Triangles</dt><dd id="st-tris">0</dd></div>
+              </dl>
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn btn--accent btn--sm" type="button" id="act-glb">⬇ Muat Turun GLB</button>
+                <button class="btn btn--primary btn--sm" type="button" id="act-shot">📸 Screenshot</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="browse-reopen">Muat GLB Baharu</button>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="footer">
+        <div class="footer__inner">
+          <p>© <span data-year>2026</span> CryoGlass · Create Face Football73</p>
+          <div class="footer__links">
+            <a href="index.html">Utama</a>
+            <a href="studio.html">Studio</a>
+            <a href="face.html">Face Football73</a>
+            <a href="convert.html">Convert Face</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="assets/js/create.js"></script>
+  </body>
+</html>

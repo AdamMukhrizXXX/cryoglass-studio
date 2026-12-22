@@ -1,0 +1,68 @@
+{
+  "skills": {
+    "liquid-glass-design": {
+      "commit": "2cf567c031dc11b42375b90924b6bbeed6bed43e",
+      "computedHash": "2f9186dd3f5f8a9f480e90986c926aac0f3584f67b7dc9f20d90ddb874745b8f",
+      "skillPath": "skills/liquid-glass-design/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "threejs-fundamentals": {
+      "commit": "208aaaf983468db1eb9d110ad3cb53afbd0039eb",
+      "computedHash": "232f030c86d4f106c257198d72d3432939af3d0d464b276c2a8704af0df8ff71",
+      "skillPath": "skills/threejs-fundamentals/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-gltf-loading": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "de129df2ac66d0d0de32843a3c2af40e76631fbe756d2f1aa97f7267ea48bf9c",
+      "skillPath": "skills/web-engines/threejs-gltf-loading/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "threejs-interaction": {
+      "commit": "208aaaf983468db1eb9d110ad3cb53afbd0039eb",
+      "computedHash": "568f796dbccee54c3247f2d5e204cd169723a166e28cdf85b0f49f0d50010c68",
+      "skillPath": "skills/threejs-interaction/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-lighting": {
+      "commit": "208aaaf983468db1eb9d110ad3cb53afbd0039eb",
+      "computedHash": "65ef659950ff6aae04bf30d6551a8b6e96b8056e7b8700aaae47ed3fbf6f3c43",
+      "skillPath": "skills/threejs-lighting/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-loaders": {
+      "commit": "208aaaf983468db1eb9d110ad3cb53afbd0039eb",
+      "computedHash": "f0f620ab71df90e533846b996d9e2f4eb074d692df81435c2eafce9d846c13b9",
+      "skillPath": "skills/threejs-loaders/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-materials": {
+      "commit": "208aaaf983468db1eb9d110ad3cb53afbd0039eb",
+      "computedHash": "c21d2a99cd445c82f427ec8eb2ffae0478bbe79c596039c1a623c7683c92e53b",
+      "skillPath": "skills/threejs-materials/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-postprocessing": {
+      "commit": "208aaaf983468db1eb9d110ad3cb53afbd0039eb",
+      "computedHash": "d6560fbdb33b0c8e8053ec03013b3140fdd18f407f84465cc0c159e358819946",
+      "skillPath": "skills/threejs-postprocessing/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

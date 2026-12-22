@@ -109,11 +109,131 @@ export async function svgToTexture(svg, size = 512) {
   return drawToCanvas(img, size, 512, 512);
 }
 
-export async function fileToTexture(file, size = 512) {
-  const bitmap = await createImageBitmap(file);
-  const tex = drawToCanvas(bitmap, size, bitmap.width, bitmap.height);
-  bitmap.close?.();
+/* ---------- buang latar belakang automatik (chroma/luminance key) ---------- */
+/**
+ * Buang latar belakang pepejal (putih / hitam / hijau / biru) secara automatik.
+ * Menganalisis warna di empat penjuru imej; jika seragam, semua piksel yang
+ * hampir sama dijadikan lutsinar (dengan tepi lembut untuk anti-alias).
+ */
+function keyOutBackground(ctx, w, h) {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const corners = [
+    [0, 0],
+    [w - 1, 0],
+    [0, h - 1],
+    [w - 1, h - 1],
+  ];
+  let sr = 0;
+  let sg = 0;
+  let sb = 0;
+  let sa = 0;
+  for (const [x, y] of corners) {
+    const i = (y * w + x) * 4;
+    sr += d[i];
+    sg += d[i + 1];
+    sb += d[i + 2];
+    sa += d[i + 3];
+  }
+  const n = corners.length;
+  const kr = sr / n;
+  const kg = sg / n;
+  const kb = sb / n;
+  const ka = sa / n;
+
+  // Sudah lutsinar → tiada apa untuk dibuang.
+  if (ka < 24) return;
+
+  // Penjuru mesti seragam, jika tidak imej ini foto (jangan teka).
+  let dev = 0;
+  for (const [x, y] of corners) {
+    const i = (y * w + x) * 4;
+    dev = Math.max(
+      dev,
+      Math.abs(d[i] - kr),
+      Math.abs(d[i + 1] - kg),
+      Math.abs(d[i + 2] - kb),
+      Math.abs(d[i + 3] - ka)
+    );
+  }
+  if (dev > 42) return;
+
+  const hard = 20; // sepenuhnya lutsinar
+  const soft = 48; // tepi lembut
+  for (let i = 0; i < d.length; i += 4) {
+    const dist = Math.sqrt((d[i] - kr) ** 2 + (d[i + 1] - kg) ** 2 + (d[i + 2] - kb) ** 2);
+    if (dist <= hard) {
+      d[i + 3] = 0;
+    } else if (dist < soft) {
+      d[i + 3] = Math.round(d[i + 3] * ((dist - hard) / (soft - hard)));
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+/**
+ * Tukar fail PNG (File/Blob/Image) kepada CanvasTexture dan buang latar
+ * belakang pepejal secara automatik.
+ * @param {File|Blob|HTMLImageElement} source
+ * @param {number} size saiz tekstur
+ */
+export async function pngToTexture(source, size = 512) {
+  const img = source instanceof Blob ? await createImageBitmap(source) : source;
+  const w = img.width || size;
+  const h = img.height || size;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const scale = Math.min(size / w, size / h);
+  const dw = w * scale;
+  const dh = h * scale;
+  ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+  if (img instanceof ImageBitmap) img.close?.();
+  keyOutBackground(ctx, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
   return tex;
+}
+
+/* ---------- koleksi tattoo tersuai (LocalStorage) ---------- */
+const STORE_KEY = "cryoglass.tattoo.library";
+const STORE_MAX = 24;
+
+export function loadTattooLibrary() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Simpan tattoo tersuai ke LocalStorage.
+ * @param {{ id:string, label:string, data:string, ownColors?:boolean }} entry
+ * @returns {boolean} berjaya atau tidak (storan penuh → false)
+ */
+export function saveTattooToLibrary(entry) {
+  const list = loadTattooLibrary().filter((e) => e.id !== entry.id);
+  list.unshift(entry);
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, STORE_MAX)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeTattooFromLibrary(id) {
+  const list = loadTattooLibrary().filter((e) => e.id !== id);
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(list));
+  } catch {
+    /* storan tidak tersedia */
+  }
+  return list;
 }
 
 /* ---------- Studio Tattoo ---------- */

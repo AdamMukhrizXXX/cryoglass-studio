@@ -1,12 +1,20 @@
 /* ============================================================================
-   CRYO·GLASS — eFootball Face Preview controller
-   Accepts only GLB / glTF and EFP.
+   CRYO·GLASS — Face Football73 Preview controller
+   Accepts only GLB / glTF and EFP. Tattoo (PNG, auto-remove background,
+   saved to LocalStorage) + GLB export.
    ========================================================================== */
 
 import { ModelViewer, ENV_PRESETS } from "./viewer.js";
 import { parseEFP, buildDemoEFP } from "./efp.js";
-import { TattooStudio, TATTOO_LIBRARY, svgToTexture, fileToTexture } from "./tattoo.js";
-import { FaceRig } from "./face-rig.js";
+import {
+  TattooStudio,
+  TATTOO_LIBRARY,
+  svgToTexture,
+  pngToTexture,
+  loadTattooLibrary,
+  saveTattooToLibrary,
+  removeTattooFromLibrary,
+} from "./tattoo.js";
 import {
   initNav,
   initReveal,
@@ -83,6 +91,12 @@ function renderFaceMeta(meta, fileSize) {
   $("#meta-size").textContent = fileSize ? formatBytes(fileSize) : "—";
 }
 
+const baseName = () =>
+  (namePill.textContent || "model")
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^\w\-]+/g, "-")
+    .toLowerCase() || "model";
+
 async function handleFiles(files) {
   const file = Array.from(files)[0];
   const ext = extOf(file?.name || "");
@@ -103,7 +117,6 @@ async function handleFiles(files) {
     formatPill.textContent = formatLabel(info.name);
     renderFaceMeta(viewer.lastMeta, file.size);
     faceControls.centerOnFace();
-    attachRig();
     toast("Muka dimuat", `${formatLabel(info.name)} · ${info.name}`, { type: "info" });
   } catch (err) {
     overlay.hidden = false;
@@ -127,7 +140,6 @@ $("#demo-efp")?.addEventListener("click", async () => {
     formatPill.textContent = "EFP";
     renderFaceMeta(result.meta, buffer.byteLength);
     faceControls.centerOnFace();
-    attachRig();
     statusPill.textContent = "Sedia";
     toast("Demo EFP dimuat", "Kontena EFP v1 (mesh + tekstur PNG)", { type: "info" });
   } catch (err) {
@@ -232,11 +244,24 @@ $("#act-shot")?.addEventListener("click", () => {
     const url = viewer.screenshot(2);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `efootball-face-${Date.now()}.png`;
+    a.download = `football73-face-${Date.now()}.png`;
     a.click();
     toast("Screenshot disimpan", "PNG 2× resolusi", { type: "info" });
   } catch (err) {
     toast("Screenshot gagal", err.message || String(err), { type: "error" });
+  }
+});
+
+$("#act-glb")?.addEventListener("click", async () => {
+  if (!viewer.hasModel) {
+    toast("Tiada model", "Muat muka dahulu sebelum muat turun GLB.", { type: "info" });
+    return;
+  }
+  try {
+    const name = await viewer.exportGLB({ filename: `${baseName()}-football73` });
+    toast("GLB dimuat turun", name, { type: "info" });
+  } catch (err) {
+    toast("Eksport gagal", err.message || String(err), { type: "error" });
   }
 });
 
@@ -253,12 +278,13 @@ window.addEventListener("load", () => viewer.resize());
 
 /* ============================================================================
    Tattoo Studio — letak tattoo sebenar pada muka (DecalGeometry)
+   Import PNG sahaja · buang latar belakang automatik · koleksi LocalStorage
    ========================================================================== */
 const studio = new TattooStudio(viewer);
-const rig = new FaceRig(viewer);
 
 const tattooHint = $("#tattoo-hint");
 const tattooGrid = $("#tattoo-grid");
+const customGrid = $("#tattoo-custom");
 
 function updateHint(text, live = false) {
   if (!tattooHint) return;
@@ -272,9 +298,9 @@ function updateTattooCount() {
 }
 
 function setActiveSwatch(id) {
-  tattooGrid?.querySelectorAll(".tattoo-swatch").forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.id === id));
-  });
+  document
+    .querySelectorAll("#tattoo-grid .tattoo-swatch, #tattoo-custom .tattoo-swatch")
+    .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
 }
 
 async function selectDesign(design) {
@@ -288,7 +314,27 @@ async function selectDesign(design) {
   }
 }
 
-// bina grid swatch
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Imej tidak sah."));
+    img.src = src;
+  });
+}
+
+async function selectCustom(entry) {
+  try {
+    const tex = await pngToTexture(await loadImage(entry.data));
+    studio.setTexture(tex, true); // imej tersuai: kekalkan warna asal
+    setActiveSwatch(entry.id);
+    updateHint(`"<strong>${entry.label}</strong>" dipilih — klik pada muka untuk meletakkan.`, true);
+  } catch (err) {
+    toast("Gagal memuat imej", err.message || String(err), { type: "error" });
+  }
+}
+
+// bina grid swatch terbina dalam
 TATTOO_LIBRARY.forEach((design) => {
   const b = document.createElement("button");
   b.type = "button";
@@ -301,6 +347,49 @@ TATTOO_LIBRARY.forEach((design) => {
   b.addEventListener("click", () => selectDesign(design));
   tattooGrid?.appendChild(b);
 });
+
+// grid koleksi tersuai (LocalStorage)
+function renderCustomLibrary() {
+  if (!customGrid) return;
+  const list = loadTattooLibrary();
+  customGrid.innerHTML = "";
+  if (!list.length) {
+    const empty = document.createElement("p");
+    empty.className = "note";
+    empty.style.cssText = "color: var(--text-dim); font-size: 12px; margin: 4px 0";
+    empty.textContent = "Belum ada koleksi — import PNG untuk disimpan automatik.";
+    customGrid.appendChild(empty);
+    return;
+  }
+  list.forEach((entry) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tattoo-swatch tattoo-swatch--img";
+    b.dataset.id = entry.id;
+    b.title = entry.label;
+    b.setAttribute("aria-label", entry.label);
+    b.setAttribute("aria-pressed", "false");
+    const img = document.createElement("img");
+    img.src = entry.data;
+    img.alt = entry.label;
+    b.appendChild(img);
+    const del = document.createElement("span");
+    del.className = "tattoo-swatch__del";
+    del.setAttribute("role", "button");
+    del.setAttribute("aria-label", `Buang ${entry.label}`);
+    del.textContent = "×";
+    del.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      removeTattooFromLibrary(entry.id);
+      renderCustomLibrary();
+      toast("Dibuang dari koleksi", entry.label, { type: "info" });
+    });
+    b.appendChild(del);
+    b.addEventListener("click", () => selectCustom(entry));
+    customGrid.appendChild(b);
+  });
+}
+renderCustomLibrary();
 
 // pilih reka bentuk pertama sebagai lalai
 if (TATTOO_LIBRARY.length) selectDesign(TATTOO_LIBRARY[0]);
@@ -339,16 +428,48 @@ bindRange("#tattoo-opacity", (v) => studio.setOpacity(v), 0.92);
 $("#tattoo-ink")?.addEventListener("input", (e) => studio.setInk(e.target.value));
 
 $("#tattoo-upload")?.addEventListener("click", () => $("#tattoo-file")?.click());
+
+/** Baca PNG → dataURL kecil (256px) untuk disimpan dalam LocalStorage. */
+async function fileToStoredDataURL(file, max = 256) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  c.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+  bitmap.close?.();
+  return c.toDataURL("image/png");
+}
+
 $("#tattoo-file")?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   e.target.value = "";
   if (!file) return;
+  if (file.type !== "image/png" && !/\.png$/i.test(file.name)) {
+    toast("Hanya PNG", "Sistem tattoo menerima fail .PNG sahaja.", { type: "error" });
+    return;
+  }
   try {
-    const tex = await fileToTexture(file);
-    studio.setTexture(tex, true); // imej tersuai: kekalkan warna asal
-    setActiveSwatch(null);
-    updateHint(`Imej "<strong>${file.name}</strong>" sedia — klik pada muka untuk meletakkan.`, true);
-    toast("Imej dimuat", file.name, { type: "info" });
+    const tex = await pngToTexture(file); // buang latar belakang automatik
+    studio.setTexture(tex, true); // kekalkan warna asal
+    const entry = {
+      id: `png-${Date.now().toString(36)}`,
+      label: file.name.replace(/\.[^.]+$/, "").slice(0, 24) || "Tattoo",
+      data: await fileToStoredDataURL(file),
+      ownColors: true,
+    };
+    const saved = saveTattooToLibrary(entry);
+    renderCustomLibrary();
+    setActiveSwatch(entry.id);
+    updateHint(
+      saved
+        ? `PNG "<strong>${entry.label}</strong>" sedia (latar dibuang, disimpan). Klik pada muka untuk meletakkan.`
+        : `PNG "<strong>${entry.label}</strong>" sedia (storan penuh). Klik pada muka untuk meletakkan.`,
+      true
+    );
+    toast(saved ? "PNG diimport & disimpan" : "PNG diimport", file.name, { type: "info" });
   } catch (err) {
     toast("Gagal memuat imej", err.message || String(err), { type: "error" });
   }
@@ -366,49 +487,7 @@ $("#tattoo-clear")?.addEventListener("click", () => {
   toast("Semua tattoo dipadam", "", { type: "info" });
 });
 
-/* ============================================================================
-   Sistem Dinamik — Blink / Mouth / Head
-   ========================================================================== */
-bindToggle("#d-blink", (on) => rig.setBlink(on));
-bindToggle("#d-mouth", (on) => rig.setMouth(on));
-bindToggle("#d-head", (on) => rig.setHead(on));
-bindRange("#d-speed", (v) => rig.setSpeed(v), 1);
-bindRange("#d-headint", (v) => rig.setHeadIntensity(v), 1);
-bindRange("#d-mouthamp", (v) => rig.setMouthAmp(v), 0.85);
-$("#d-blink-now")?.addEventListener("click", () => rig.triggerBlink());
-
-function updateRigBadge(info) {
-  const badge = $("#rig-badge");
-  const label = $("#rig-mode");
-  if (!badge || !label) return;
-  if (!info) {
-    badge.classList.add("is-off");
-    label.textContent = "Muat muka untuk mengaktifkan";
-    return;
-  }
-  const names = {
-    morph: "Morph target",
-    "morph+rig": "Morph + Rig",
-    rig: "Rig prosedural",
-    head: "Kepala sahaja",
-  };
-  const marks = [];
-  marks.push(info.blink ? "Blink ✓" : "Blink ✗");
-  marks.push(info.mouth ? "Mouth ✓" : "Mouth ✗");
-  marks.push(rig.headOn ? "Head ✓" : "Head ✗");
-  label.textContent = `${names[info.mode] || info.mode} · ${marks.join(" · ")}`;
-  badge.classList.toggle("is-off", !info.blink && !info.mouth);
-}
-
-function attachRig() {
-  if (!viewer.current) return;
-  const info = rig.attach(viewer.current);
-  updateRigBadge(info);
-}
-
 function resetEnhancements() {
   studio.clear();
   updateTattooCount();
-  rig.detach();
-  updateRigBadge(null);
 }
